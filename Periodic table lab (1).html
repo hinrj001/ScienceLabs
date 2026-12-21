@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodic table lab</title>
+<meta name="claude:search" content="A virtual lab that introduces middle school students to the periodic table. Students learn to read an element tile, solve six clue cards by tapping the element they think each describes, switch on color views for metals, nonmetals, metalloids and element families, and read a readout of protons, electrons, group and period for any element. Directions tick off as they go and unlock a six-question quick check. Laid out like an app with a navy header on a cream page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#121417);--card:light-dark(#ffffff,#1b1f24);--ink:light-dark(#14233a,#eef1f4);--mute:light-dark(#5b6878,#a3adb8);--faint:light-dark(#aab4c0,#5d6670);--line:light-dark(#e3e0d8,#2d333a);--navy:light-dark(#10294a,#7fa6d8);--navyb:#10294a;--or:#f28a2e;--orl:light-dark(#fff1e4,#3a2616);--orb:light-dark(#f6b37a,#a8642a);--gr:light-dark(#1f8a4c,#5fd69a);--grl:light-dark(#e6f5ec,#15301f);--tile:light-dark(#f6f5f1,#23282e);--el:light-dark(#ffffff,#22272d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+
+header{background:var(--navyb);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(2vw,16px)}
+.vl{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#2a1503;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px}
+.ring{width:12px;height:12px;border:2.5px solid currentColor;border-radius:50%;flex:none}
+header h1{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.01em;line-height:1.05}
+header h1 span{color:var(--or)}
+.hr{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.std{display:inline-flex;border:2px solid #fff;border-radius:999px;overflow:hidden;font-weight:800;font-size:14px}
+.std span{padding:4px 10px;background:#fff;color:var(--navyb)}
+.std span+span{background:transparent;color:#fff}
+.ab{background:none;border:0;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:22px;padding:26px max(2vw,16px) 28px;max-width:1500px;margin:0 auto;align-items:start}
+.box{position:relative;border:2px solid var(--navy);border-radius:22px;background:var(--card);padding:26px 16px 16px}
+.lbl{position:absolute;top:-15px;left:20px;display:inline-flex;align-items:center;gap:8px;background:var(--navyb);color:#fff;font-weight:800;font-size:14px;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px}
+.lbl.o{background:var(--or);color:#2a1503}
+.lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stage{grid-column:1/-1;background:light-dark(#eef2f6,#161a1f);border-radius:16px;padding:12px}
+.views{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.seg{display:inline-flex;border:2px solid var(--navy);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;min-height:40px;font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--navyb);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:3px 10px 3px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.chip i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(16,41,74,.35)}
+.scroll{overflow-x:auto;padding-bottom:4px}
+.pt{display:grid;grid-template-columns:22px repeat(18,minmax(0,1fr));gap:3px;min-width:700px}
+.gh,.ph{font-size:12px;font-weight:700;color:var(--mute);display:grid;place-items:center}
+.gh{padding-bottom:2px}
+.el{position:relative;aspect-ratio:1/1.08;border:1.5px solid light-dark(#c9d1da,#3a424b);border-radius:6px;background:var(--el);color:var(--ink);padding:0;display:grid;grid-template-rows:auto 1fr;line-height:1;text-align:center;overflow:hidden}
+.el small{font-size:10px;font-weight:600;text-align:left;padding:3px 0 0 4px}
+.el b{font-size:clamp(13px,1.35vw,18px);font-weight:800;align-self:center;padding-bottom:4px}
+.el.c{color:#10294a;border-color:rgba(16,41,74,.28)}
+.el:hover{outline:2px solid var(--navy);z-index:1}
+.el.sel{outline:3px solid var(--navyb);outline-offset:1px;z-index:2}
+.el.guess{outline:3px solid var(--or);outline-offset:1px;z-index:2;box-shadow:0 0 0 6px rgba(242,138,46,.25)}
+.el.found{outline:3px solid var(--gr);outline-offset:1px;z-index:2}
+.el.found::after{content:"✓";position:absolute;top:1px;right:3px;font-size:11px;font-weight:800;color:#1f8a4c}
+.el.ph2{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(16,41,74,.08) 5px 10px),var(--el);font-size:11px;font-weight:700;color:var(--mute);display:grid;place-items:center;cursor:default}
+.gap{grid-column:1/-1;height:8px}
+.fl{font-size:12px;font-weight:700;color:var(--mute);grid-column:span 3;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;text-align:right;line-height:1.1}
+
+.say{background:var(--orl);border:2px solid var(--orb);border-radius:16px;padding:12px 14px;font-size:16px;min-height:72px}
+.col{display:grid;gap:12px;align-content:start}
+.card{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.ch{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.ch h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navyb);color:#fff;font-size:14px;letter-spacing:0}
+.n.ok{background:var(--gr)}
+.cnt{font-weight:800;color:var(--gr)}
+.big{position:relative;width:min(100%,220px);aspect-ratio:1/1.12;margin:12px auto 4px;border:3px solid var(--navy);border-radius:14px;background:#9fd0ff;color:#10294a;display:grid;grid-template-rows:auto 1fr auto auto;padding:8px}
+.big button{border:2px dashed transparent;background:none;border-radius:8px;color:#10294a;min-height:40px;line-height:1}
+.big button:hover{border-color:rgba(16,41,74,.45)}
+.big .pn{justify-self:start;font-size:24px;font-weight:800;padding:2px 8px}
+.big .ps{font-size:64px;font-weight:800}
+.big .pnm{font-size:19px;font-weight:700}
+.big .pm{font-size:17px;font-weight:600}
+.big button.ok{border:2px solid #1f8a4c;background:rgba(255,255,255,.55)}
+.big button.no{border:2px solid var(--or);background:rgba(255,255,255,.55)}
+.big button span{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1f6a3e;margin-top:3px}
+.prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.prog span{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--tile);color:var(--mute)}
+.prog span.ok{background:var(--grl);color:var(--gr)}
+.prog span.now{background:var(--orl);color:light-dark(#b25a12,#f6b37a)}
+.lk{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:8px 0 2px}
+.cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cb{position:relative;display:grid;gap:2px;text-align:left;padding:8px 10px;min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--card);line-height:1.15}
+.cb b{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.cb span{font-size:15px;font-weight:700}
+.cb:disabled{opacity:.4;cursor:default}
+.cb.on{border-color:var(--or);background:var(--orl)}
+.cb.ok{border-color:light-dark(#b7e0c5,#24513a);background:var(--grl)}
+.cb.ok::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--gr);font-weight:800}
+.cb.miss::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--or);font-weight:800}
+.ro{min-height:220px;display:grid;gap:10px;align-content:start}
+.ro.idle{place-content:center;text-align:center;border-color:var(--navy)}
+.ro.idle p{font:italic 17px/1.4 Lora,Georgia,serif;color:var(--mute)}
+.ro.idle b{font-size:17px;color:var(--navy)}
+.rh{display:flex;gap:12px;align-items:center}
+.mini{width:62px;height:66px;border-radius:10px;border:2px solid rgba(16,41,74,.35);display:grid;grid-template-rows:auto 1fr;padding:4px;color:#10294a;flex:none;background:#fff}
+.mini small{font-size:12px;font-weight:700}
+.mini b{font-size:26px;font-weight:800;align-self:center;text-align:center}
+.rh h3{font-size:20px;font-weight:800}
+.rh p{color:var(--mute);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tl{background:var(--tile);border-radius:10px;padding:6px 8px;border:2px solid transparent}
+.tl small{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl b{font-size:18px}
+.tl.d{border-color:var(--or);background:var(--orl)}
+.fam{font-size:15px}
+.res{font-weight:700}
+.res.y{color:var(--gr)}.res.x{color:light-dark(#b25a12,#f6b37a)}
+.clue{font:italic 17px/1.4 Lora,Georgia,serif}
+.go{width:100%;min-height:46px;border:0;border-radius:999px;background:var(--or);color:#2a1503;font-weight:800;font-size:17px}
+.go:disabled{opacity:.4;cursor:default}
+
+.right{display:grid;gap:30px;align-content:start}
+.dir{padding-top:28px}
+.tp{position:absolute;top:-14px;right:16px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;color:var(--navy);min-height:30px}
+.dir h2{font-size:24px;font-weight:800;margin-bottom:10px}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dl li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;color:var(--faint)}
+.dl li.now,.dl li.ok{color:var(--ink)}
+.dn2{width:32px;height:32px;border-radius:50%;border:2px solid var(--orb);display:grid;place-items:center;font-weight:800;color:var(--ink)}
+.dl li:not(.now):not(.ok) .dn2{opacity:.5}
+.dl li.ok .dn2{background:var(--gr);border-color:var(--gr);color:#fff}
+.qc{border-color:var(--navy);min-height:300px}
+.qh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.qh h2{font-size:22px;font-weight:800;line-height:1.05;max-width:7em}
+.dots{display:flex;gap:4px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:700;display:grid;place-items:center;padding:0}
+.dot.cur{background:var(--navyb);border-color:var(--navyb);color:#fff}
+.dot.r{background:var(--gr);border-color:var(--gr);color:#fff}
+.dot.w{background:var(--or);border-color:var(--or);color:#2a1503}
+.qq{font-size:19px;font-weight:700;margin:14px 0 12px;line-height:1.3}
+.qo{display:grid;gap:8px}
+.qo button{text-align:left;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.qo button:hover:not(:disabled){border-color:var(--navy)}
+.qo button.r{border-color:var(--gr);background:var(--grl)}
+.qo button.w{border-color:var(--or);background:var(--orl)}
+.qo button:disabled{cursor:default}
+.qf{font:italic 16px/1.4 Lora,Georgia,serif;color:var(--mute);margin-top:10px;min-height:22px}
+.qn{display:flex;justify-content:flex-end;margin-top:10px}
+.qn button{border:0;border-radius:999px;background:var(--or);color:#2a1503;font-weight:800;padding:10px 20px;min-height:44px}
+.lock{position:absolute;inset:40px 10px 10px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:14px}
+.lock b{font-size:19px;max-width:14em}
+.lock button{background:none;border:0;text-decoration:underline;font-weight:700;color:var(--navy);min-height:40px}
+.blur{filter:blur(3px);opacity:.5;pointer-events:none;user-select:none}
+.foot{font-size:14px;color:var(--mute)}
+.swipe{display:none;font-size:14px;color:var(--mute);margin-bottom:6px}
+@media(max-width:760px){.swipe{display:block}}
+
+dialog{max-width:min(720px,calc(100vw - 24px));max-height:min(86vh,900px);border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,35,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px;font-weight:800}
+.x{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1}
+.db{padding:6px 22px 24px;display:grid;gap:12px;font:16px/1.55 Lora,Georgia,serif}
+.db b{font-family:Outfit,Verdana,sans-serif}
+.db button{justify-self:start;font-family:Outfit,Verdana,sans-serif;border:2px solid var(--or);background:var(--orl);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr)}.right{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:30px 22px}}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.hr{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+ <span class="vl"><span class="ring"></span>Virtual lab</span>
+ <h1>Periodic <span>Table</span> Lab</h1>
+ <div class="hr">
+  <span class="std"><span>Grades</span><span>6–8</span></span>
+  <span class="std"><span>Unit</span><span>Atoms &amp; elements</span></span>
+  <button class="ab" id="about">About</button>
+ </div>
+</header>
+
+<main>
+ <section class="box lab" aria-label="Periodic table">
+  <span class="lbl"><span class="ring"></span>Periodic table</span>
+  <div class="stage">
+   <div class="views">
+    <div class="seg" role="group" aria-label="Color view">
+     <button data-v="plain">Plain</button><button data-v="mnm">Metals &amp; nonmetals</button><button data-v="fam">Families</button>
+    </div>
+    <div class="key" id="key"></div>
+   </div>
+   <p class="swipe">Swipe the table sideways to see every group.</p>
+   <div class="scroll"><div class="pt" id="pt"></div></div>
+  </div>
+
+  <div class="col">
+   <p class="say" id="say" aria-live="polite"></p>
+   <div class="card">
+    <div class="ch"><h2><span class="n" id="n1">1</span>Read a tile</h2><span class="cnt" id="c1n"></span></div>
+    <div class="big" id="big" aria-label="Carbon tile">
+     <button class="pn" data-p="num">6</button>
+     <button class="ps" data-p="sym">C</button>
+     <button class="pnm" data-p="name">Carbon</button>
+     <button class="pm" data-p="mass">12.011</button>
+    </div>
+    <div class="prog" id="prog"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="ch"><h2><span class="n" id="n2">2</span>Find the elements</h2><span class="cnt" id="c2n"></span></div>
+   <p class="lk" id="lk"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="8" width="12" height="9" rx="2" fill="currentColor"/><path d="M3.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Unlocks when you can read a tile.</p>
+   <div class="cl" id="cl"></div>
+  </div>
+
+  <div class="card ro idle" id="ro"></div>
+ </section>
+
+ <div class="right">
+  <section class="box dir" aria-label="Directions">
+   <span class="lbl o"><span class="ring"></span>Directions</span>
+   <button class="tp" id="unlock">Teacher: unlock all</button>
+   <h2>Explore the periodic table</h2>
+   <ol class="dl" id="dl">
+    <li><span class="dn2">1</span><span>On the carbon tile, find the <b>atomic number</b>, <b>symbol</b>, <b>name</b> and <b>atomic mass</b>.</span></li>
+    <li><span class="dn2">2</span><span>Pick a clue, tap the element you think it <b>describes</b>, then <b>check</b> it. Solve <b>all 6</b>.</span></li>
+    <li><span class="dn2">3</span><span>Turn on <b>both color views</b>. Use them and the <b>readout</b> to explain where metals and nonmetals are and why a column acts alike.</span></li>
+   </ol>
+  </section>
+  <div style="display:grid;gap:14px">
+   <section class="box qc" aria-label="Quick check">
+    <span class="lbl"><span class="ring"></span>Quick check</span>
+    <div id="qw"></div>
+    <div class="lock" id="qlock"><svg width="22" height="28" viewBox="0 0 14 18" aria-hidden="true" style="color:var(--navy)"><rect x="1" y="8" width="12" height="9" rx="2" fill="currentColor"/><path d="M3.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Finish the directions to unlock the quick check.</b><span id="qprog"></span><button id="qun">Teacher: unlock now</button></div>
+   </section>
+   <p class="foot">Free classroom tool. Atomic masses are standard values; numbers in brackets are for elements with no stable form. No login, and nothing students enter is saved.</p>
+  </div>
+ </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+ <div class="dh"><h2 id="dlgt">About the periodic table lab</h2><button class="x" id="dlgx" aria-label="Close">×</button></div>
+ <div class="db">
+  <p><b>How the table is organized.</b> Elements are placed in order of atomic number, the number of protons in each atom. Each row is a <b>period</b> (1 to 7) and each column is a <b>group</b> (1 to 18). Going left to right across a period, the atomic number goes up by one each step.</p>
+  <p><b>Reading a tile.</b> The small number at the top is the atomic number. The big letters are the chemical symbol, a one- or two-letter short name with only the first letter capitalized. Below are the element’s name and its average atomic mass in atomic mass units (amu). A neutral atom has as many electrons as protons.</p>
+  <p><b>Metals, nonmetals and metalloids.</b> Metals fill the left side and middle: most are shiny, bend without breaking and conduct heat and electricity. Nonmetals sit at the upper right (plus hydrogen) and are often gases or brittle solids that conduct poorly. Metalloids form a staircase between them and share some properties of both.</p>
+  <p><b>Families.</b> Elements in the same group have the same number of outer electrons, so they react in similar ways: the alkali metals in group 1 react strongly with water, the halogens in group 17 are very reactive nonmetals, and the noble gases in group 18 barely react at all. The two rows at the bottom (the lanthanides and actinides) belong in periods 6 and 7; they are pulled out so the table fits on a page.</p>
+  <p><b>The numbers.</b> Atomic masses are standard averages. For elements with no stable isotope, the bracketed number is the mass of the longest-lived form. Elements 104 to 118 are made in labs a few atoms at a time, so their properties aren’t well known.</p>
+  <p><b>For teachers.</b> Plan on about 20 minutes. The quick check (6 questions) unlocks once all three directions are done. “Teacher: unlock all” opens every step for a demo. Follow-up idea: have students pick one family and find three everyday uses of its elements. No login, no ads, and nothing students enter is collected or saved.</p>
+  <button id="unlock2">Teacher: unlock all</button>
+ </div>
+</dialog>
+
+<script>
+{
+const RAW='H Hydrogen 1.008|He Helium 4.0026|Li Lithium 6.94|Be Beryllium 9.0122|B Boron 10.81|C Carbon 12.011|N Nitrogen 14.007|O Oxygen 15.999|F Fluorine 18.998|Ne Neon 20.180|Na Sodium 22.990|Mg Magnesium 24.305|Al Aluminum 26.982|Si Silicon 28.085|P Phosphorus 30.974|S Sulfur 32.06|Cl Chlorine 35.45|Ar Argon 39.948|K Potassium 39.098|Ca Calcium 40.078|Sc Scandium 44.956|Ti Titanium 47.867|V Vanadium 50.942|Cr Chromium 51.996|Mn Manganese 54.938|Fe Iron 55.845|Co Cobalt 58.933|Ni Nickel 58.693|Cu Copper 63.546|Zn Zinc 65.38|Ga Gallium 69.723|Ge Germanium 72.630|As Arsenic 74.922|Se Selenium 78.971|Br Bromine 79.904|Kr Krypton 83.798|Rb Rubidium 85.468|Sr Strontium 87.62|Y Yttrium 88.906|Zr Zirconium 91.224|Nb Niobium 92.906|Mo Molybdenum 95.95|Tc Technetium [98]|Ru Ruthenium 101.07|Rh Rhodium 102.91|Pd Palladium 106.42|Ag Silver 107.87|Cd Cadmium 112.41|In Indium 114.82|Sn Tin 118.71|Sb Antimony 121.76|Te Tellurium 127.60|I Iodine 126.90|Xe Xenon 131.29|Cs Cesium 132.91|Ba Barium 137.33|La Lanthanum 138.91|Ce Cerium 140.12|Pr Praseodymium 140.91|Nd Neodymium 144.24|Pm Promethium [145]|Sm Samarium 150.36|Eu Europium 151.96|Gd Gadolinium 157.25|Tb Terbium 158.93|Dy Dysprosium 162.50|Ho Holmium 164.93|Er Erbium 167.26|Tm Thulium 168.93|Yb Ytterbium 173.05|Lu Lutetium 174.97|Hf Hafnium 178.49|Ta Tantalum 180.95|W Tungsten 183.84|Re Rhenium 186.21|Os Osmium 190.23|Ir Iridium 192.22|Pt Platinum 195.08|Au Gold 196.97|Hg Mercury 200.59|Tl Thallium 204.38|Pb Lead 207.2|Bi Bismuth 208.98|Po Polonium [209]|At Astatine [210]|Rn Radon [222]|Fr Francium [223]|Ra Radium [226]|Ac Actinium [227]|Th Thorium 232.04|Pa Protactinium 231.04|U Uranium 238.03|Np Neptunium [237]|Pu Plutonium [244]|Am Americium [243]|Cm Curium [247]|Bk Berkelium [247]|Cf Californium [251]|Es Einsteinium [252]|Fm Fermium [257]|Md Mendelevium [258]|No Nobelium [259]|Lr Lawrencium [266]|Rf Rutherfordium [267]|Db Dubnium [268]|Sg Seaborgium [269]|Bh Bohrium [270]|Hs Hassium [269]|Mt Meitnerium [278]|Ds Darmstadtium [281]|Rg Roentgenium [282]|Cn Copernicium [285]|Nh Nihonium [286]|Fl Flerovium [289]|Mc Moscovium [290]|Lv Livermorium [293]|Ts Tennessine [294]|Og Oganesson [294]';
+const CAT={};
+const setc=(a,b,c)=>{for(let z=a;z<=b;z++)CAT[z]=c};
+setc(1,118,'t');
+[[1,'n'],[2,'g'],[3,'a'],[4,'e'],[5,'m'],[6,'n'],[7,'n'],[8,'n'],[9,'h'],[10,'g'],[11,'a'],[12,'e'],[13,'p'],[14,'m'],[15,'n'],[16,'n'],[17,'h'],[18,'g'],[19,'a'],[20,'e'],[31,'p'],[32,'m'],[33,'m'],[34,'n'],[35,'h'],[36,'g'],[37,'a'],[38,'e'],[49,'p'],[50,'p'],[51,'m'],[52,'m'],[53,'h'],[54,'g'],[55,'a'],[56,'e'],[81,'p'],[82,'p'],[83,'p'],[84,'p'],[85,'h'],[86,'g'],[87,'a'],[88,'e'],[113,'p'],[114,'p'],[115,'p'],[116,'p'],[117,'h'],[118,'g']].forEach(([z,c])=>CAT[z]=c);
+setc(57,71,'l');setc(89,103,'c');
+const FAM={
+ a:{n:'Alkali metal',c:'#ff9f8f',s:'Alkali metals are soft, very reactive metals with 1 outer electron. They react strongly with water.'},
+ e:{n:'Alkaline earth metal',c:'#ffc98b',s:'Alkaline earth metals are reactive metals with 2 outer electrons, though less reactive than group 1.'},
+ t:{n:'Transition metal',c:'#ffe58f',s:'Transition metals are usually hard, shiny and good conductors of heat and electricity.'},
+ p:{n:'Post-transition metal',c:'#c7e59a',s:'Post-transition metals are softer metals that sit just left of the metalloid staircase.'},
+ m:{n:'Metalloid',c:'#8fd9c4',s:'Metalloids have some properties of metals and some of nonmetals. Many are semiconductors used in electronics.'},
+ n:{n:'Nonmetal',c:'#9fd0ff',s:'Nonmetals are usually poor conductors. Many are gases, and the solids are often brittle.'},
+ h:{n:'Halogen',c:'#c3b8ff',s:'Halogens are very reactive nonmetals with 7 outer electrons. They readily combine with metals to make salts.'},
+ g:{n:'Noble gas',c:'#e6b8ff',s:'Noble gases have full outer electron shells, so they almost never react with other elements.'},
+ l:{n:'Lanthanide',c:'#ffb8d9',s:'Lanthanides are rare-earth metals used in strong magnets and screens. They belong in period 6.'},
+ c:{n:'Actinide',c:'#f3a6bf',s:'Actinides are radioactive metals, such as uranium. They belong in period 7.'}
+};
+const KIND={a:'Metal',e:'Metal',t:'Metal',p:'Metal',l:'Metal',c:'Metal',m:'Metalloid',n:'Nonmetal',h:'Nonmetal',g:'Nonmetal'};
+const KC={Metal:'#b9cbff',Metalloid:'#ffd07f',Nonmetal:'#b5ecae'};
+const GAS=[1,2,7,8,9,10,17,18,36,54,86],LIQ=[35,80];
+const E=RAW.split('|').map((r,i)=>{const [s,n,m]=r.split(' '),z=i+1;return{z,s,n,m,c:CAT[z]}});
+// positions
+E.forEach(e=>{const z=e.z;let p,g,row,col;
+ const starts=[1,3,11,19,37,55,87],P=[0,2,10,18,36,54,86,118];
+ p=P.findIndex((v,i)=>z>v&&z<=P[i+1])+1;const i=z-starts[p-1];
+ if(p===1)g=z===1?1:18;
+ else if(p<=3)g=i<2?i+1:i+11;
+ else if(p<=5)g=i+1;
+ else{if(i<2)g=i+1;else if(i<=16)g=null;else g=i-13}
+ e.p=p;e.g=g;
+ if(g){row=p;col=g}else{row=p===6?9:10;col=3+(i-2)}
+ e.row=row;e.col=col;
+ e.st=GAS.includes(z)?'Gas':LIQ.includes(z)?'Liquid':z>=104?'Not known':'Solid';
+});
+const byZ=z=>E[z-1];
+const CL=[
+ {z:6,h:'Group 14, period 2',t:'I’m in group 14, period 2. Every living thing is built around me.',w:'Carbon sits where column 14 meets row 2.'},
+ {z:11,h:'11 protons',t:'Every one of my atoms has 11 protons. I’m a soft metal found in table salt.',w:'The atomic number counts protons, so look for the tile numbered 11.'},
+ {z:17,h:'Group 17, period 3',t:'I’m a halogen in group 17, period 3. I help keep swimming pools clean.',w:'Chlorine sits where column 17 meets row 3.'},
+ {z:10,h:'Noble gas, period 2',t:'I’m the noble gas in period 2. I glow red-orange in bright signs.',w:'Noble gases are in group 18, the last column. Row 2 of that column is neon.'},
+ {z:80,h:'Liquid metal',t:'I’m the only metal that is a liquid at room temperature. Look in period 6.',w:'Mercury is a transition metal in group 12, period 6.'},
+ {z:14,h:'Metalloid, period 3',t:'I’m the metalloid in period 3. Computer chips are made from me.',w:'Metalloids form the staircase. In row 3, the staircase passes through silicon, group 14.'}
+];
+const PARTS=[{p:'num',n:'atomic number',ask:'Tap the <b>atomic number</b> on the carbon tile. It counts the protons in every carbon atom.'},{p:'sym',n:'symbol',ask:'Now tap the <b>chemical symbol</b>, the element’s one- or two-letter short name.'},{p:'name',n:'name',ask:'Tap the element’s <b>name</b>.'},{p:'mass',n:'atomic mass',ask:'Last one: tap the <b>atomic mass</b>, the average mass of one atom in atomic mass units.'}];
+const PNAME={num:'atomic number',sym:'symbol',name:'name',mass:'atomic mass'};
+const Q=[
+ {q:'What does an element’s atomic number tell you?',o:['How many protons each atom has','How heavy one atom is','How many atoms are in a gram'],a:0,e:'The atomic number is the number of protons. It is also what puts each element in its place in the table.'},
+ {q:'Elements in the same column (group) usually…',o:['have the same atomic mass','react in similar ways','are all gases'],a:1,e:'A group shares the same number of outer electrons, so its elements behave alike.'},
+ {q:'Where are most of the metals on the periodic table?',o:['Upper right corner','Left side and middle','Only in the bottom two rows'],a:1,e:'Metals fill the left and middle. Nonmetals sit at the upper right, with metalloids between them.'},
+ {q:'Oxygen’s atomic number is 8. How many electrons does a neutral oxygen atom have?',o:['16','4','8'],a:2,e:'A neutral atom has as many electrons as protons, so oxygen has 8.'},
+ {q:'Which of these is a noble gas?',o:['Neon','Nitrogen','Sodium'],a:0,e:'Neon is in group 18 with the other noble gases, which almost never react.'},
+ {q:'Moving left to right across a period, the atomic number…',o:['goes down by one each step','stays the same','goes up by one each step'],a:2,e:'Each step to the right adds one proton, so the atomic number goes up by one.'}
+];
+const $=s=>document.querySelector(s);
+const st={view:'plain',seen:{},parts:[],solved:{},unlocked:false,qopen:false,qi:0,q:{},say:''};
+let selZ=null,clue=null,guess=null;
+
+const d1=()=>st.parts.length===4||st.unlocked;
+const d2=()=>Object.keys(st.solved).length===6;
+const d3=()=>!!(st.seen.mnm&&st.seen.fam);
+const dirs=()=>[d1(),d2(),d3()];
+const qOpen=()=>st.qopen||dirs().every(Boolean);
+function say(t){st.say=t;$('#say').innerHTML=t}
+const intro='Welcome to the periodic table! You can tap any element at any time to see its readout. <b>Step 1:</b> tap the <b>atomic number</b> on the carbon tile. It counts the protons in every carbon atom.';
+
+function col(e){return st.view==='fam'?FAM[e.c].c:st.view==='mnm'?KC[KIND[e.c]]:null}
+function table(){
+ const sol=new Set(Object.keys(st.solved).map(Number));
+ let h='<span></span>'+Array.from({length:18},(_,i)=>`<span class="gh">${i+1}</span>`).join('');
+ const cells=[];
+ for(let r=1;r<=7;r++)cells.push({row:r+1,col:1,html:`<span class="ph" style="grid-row:${r+1};grid-column:1">${r}</span>`});
+ h+=cells.map(c=>c.html).join('');
+ h+=`<span class="el ph2" style="grid-row:7;grid-column:4">57–71</span><span class="el ph2" style="grid-row:8;grid-column:4">89–103</span>`;
+ h+=`<span class="gap" style="grid-row:9"></span><span class="fl" style="grid-row:10;grid-column:1/4">Lanthanides</span><span class="fl" style="grid-row:11;grid-column:1/4">Actinides</span>`;
+ for(const e of E){
+  const r=e.row<=7?e.row+1:e.row+1,c=e.col+1,bg=col(e);
+  const cls=['el'];if(bg)cls.push('c');if(selZ===e.z)cls.push('sel');if(guess===e.z&&clue!==null)cls.push('guess');if(sol.has(e.z))cls.push('found');
+  h+=`<button class="${cls.join(' ')}" data-z="${e.z}" style="grid-row:${r};grid-column:${c}${bg?';background:'+bg:''}" aria-label="${e.n}, atomic number ${e.z}"><small>${e.z}</small><b>${e.s}</b></button>`;
+ }
+ $('#pt').innerHTML=h;
+ $('#key').innerHTML=st.view==='fam'?Object.values(FAM).map(f=>`<span class="chip"><i style="background:${f.c}"></i>${f.n}</span>`).join(''):st.view==='mnm'?Object.entries(KC).map(([k,c])=>`<span class="chip"><i style="background:${c}"></i>${k}s</span>`).join(''):'<span class="chip" style="border:0;background:none;color:var(--mute)">Rows are periods, columns are groups</span>';
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
+}
+
+function step1(){
+ const n=st.parts.length;
+ document.querySelectorAll('#big button').forEach(b=>{const ok=st.parts.includes(b.dataset.p);b.classList.toggle('ok',ok);const lab=b.querySelector('span');if(ok&&!lab){const s=document.createElement('span');s.textContent=PNAME[b.dataset.p];b.appendChild(s)}});
+ $('#prog').innerHTML=PARTS.map((p,i)=>`<span class="${st.parts.includes(p.p)?'ok':i===n&&n<4?'now':''}">${p.n}</span>`).join('');
+ $('#c1n').textContent=`${Math.min(n,4)}/4`;
+ $('#n1').className='n'+(d1()?' ok':'');
+}
+function tapPart(p){
+ if(st.parts.length>=4)return;
+ const want=PARTS[st.parts.length];
+ const b=document.querySelector(`#big [data-p="${p}"]`);
+ if(p===want.p){
+  st.parts.push(p);
+  if(st.parts.length===4)say('<b>You can read a tile!</b> Atomic number 6, symbol C, name carbon, atomic mass 12.011. Step 2 is open: pick a clue, tap the element you think it describes, then check it.');
+  else say(`Yes, that’s the ${want.n}. `+PARTS[st.parts.length].ask);
+ }else{
+  b.classList.add('no');setTimeout(()=>b.classList.remove('no'),700);
+  say(`That’s the <b>${PNAME[p]}</b>. ${want.ask}`);
+ }
+ render();
+}
+
+function clues(){
+ const open=d1(),k=Object.keys(st.solved).length;
+ $('#lk').hidden=open;
+ $('#c2n').textContent=open?`${k}/6`:'';
+ $('#n2').className='n'+(d2()?' ok':'');
+ $('#cl').innerHTML=CL.map((c,i)=>{const s=st.solved[c.z];return `<button class="cb${clue===i?' on':''}${s?s.ok?' ok':' miss':''}" data-c="${i}" ${open?'':'disabled'} aria-pressed="${clue===i}"><b>Clue ${i+1}</b><span>${c.h}</span></button>`}).join('');
+}
+function pickClue(i){
+ const c=CL[i];
+ if(st.solved[c.z]){clue=null;guess=null;selZ=c.z;say(`<b>Clue ${i+1} is solved:</b> ${byZ(c.z).n}. Its readout is below.`);render();return}
+ if(clue===i){clue=null;guess=null;say('Pick a clue to keep hunting.');render();return}
+ clue=i;guess=null;selZ=null;
+ say(`<b>Clue ${i+1}:</b> ${c.t} Tap the element you think it is.`);
+ render();
+}
+function tapEl(z){
+ if(clue!==null){guess=z;say(`Your pick: <b>${byZ(z).n}</b>. Tap <b>Check it</b> in the readout to test it.`);render();return}
+ selZ=z;const e=byZ(z);
+ say(`<b>${e.n}</b>: atomic number ${z}, so every atom has ${z} protons.${e.g?` It is in group ${e.g}, period ${e.p}.`:` It is in period ${e.p}, in the row pulled out below the table.`}`);
+ render();
+}
+function check(){
+ if(clue===null||guess===null)return;
+ const c=CL[clue],ok=guess===c.z,e=byZ(c.z);
+ st.solved[c.z]={ok,g:guess};
+ const left=6-Object.keys(st.solved).length;
+ say(ok?`<b>You found it!</b> ${e.n} (${e.s}). ${c.w} ${left?left+' to go.':'<b>All six clues solved!</b> Now switch on both color views to look for patterns.'}`:`<b>Not quite.</b> You picked ${byZ(guess).n}; the answer is <b>${e.n}</b>. ${c.w} ${left?left+' to go.':'<b>All six clues done!</b> Now switch on both color views to look for patterns.'}`);
+ selZ=c.z;clue=null;guess=null;render();
+}
+
+function readout(){
+ const el=$('#ro');
+ if(clue!==null){
+  const c=CL[clue];
+  el.className='card ro';
+  el.innerHTML=`<div class="ch"><h2>Clue ${clue+1}</h2></div><p class="clue">${c.t}</p>${guess===null?'<p><b>Predict first:</b> tap an element in the table.</p>':`<p>Your pick: <b>${byZ(guess).n} (${byZ(guess).s})</b></p>`}<button class="go" id="chk" ${guess===null?'disabled':''}>Check it</button>`;
+  return;
+ }
+ if(!selZ){el.className='card ro idle';el.innerHTML='<p>Tap any element to see its protons, electrons, group and period.</p><b>atomic number = number of protons</b>';return}
+ const e=byZ(selZ),f=FAM[e.c],sol=Object.entries(st.solved).find(([z])=>+z===e.z);
+ const outer=e.g&&e.g<=2?e.g:e.g>=13?(e.z===2?2:e.g-10):null;
+ let h=`<div class="rh"><div class="mini" style="background:${f.c}"><small>${e.z}</small><b>${e.s}</b></div><div><h3>${e.n}</h3><p>${f.n} · ${KIND[e.c].toLowerCase()} · ${e.st.toLowerCase()} at room temperature</p></div></div>
+ <div class="tiles"><div class="tl d"><small>Atomic no.</small><b>${e.z}</b></div><div class="tl"><small>Protons</small><b>${e.z}</b></div><div class="tl"><small>Electrons</small><b>${e.z}</b></div>
+ <div class="tl"><small>Atomic mass</small><b>${e.m}</b></div><div class="tl"><small>Group</small><b>${e.g||'—'}</b></div><div class="tl"><small>Period</small><b>${e.p}</b></div></div>`;
+ if(sol){const [,s]=sol;h+=`<p class="res ${s.ok?'y':'x'}">${s.ok?'Clue solved. You found it!':'Clue answer. You picked '+byZ(s.g).n+'.'}</p>`}
+ h+=`<p class="fam">${f.s}${outer?` ${e.n} has ${outer} outer electron${outer>1?'s':''}, like the rest of group ${e.g}.`:''}${e.z>=104?' It is made in labs a few atoms at a time, so little is known about it.':''}</p>`;
+ el.className='card ro';el.innerHTML=h;
+}
+
+function setView(v){
+ st.view=v;if(v!=='plain')st.seen[v]=1;
+ if(v==='mnm')say('<b>Metals</b> fill the left side and middle. <b>Nonmetals</b> sit at the upper right, plus hydrogen. <b>Metalloids</b> make a staircase between them.'+(d3()?' <b>Directions done!</b> Try the quick check.':' Now try <b>Families</b>.'));
+ else if(v==='fam')say('Each color is a <b>family</b>. Elements in the same column have the same number of outer electrons, so they react in similar ways. Tap a few to compare readouts.'+(d3()?' <b>Directions done!</b> Try the quick check.':' Now try <b>Metals &amp; nonmetals</b>.'));
+ else say('Plain view. Rows are <b>periods</b>, columns are <b>groups</b>.');
+ render();
+}
+
+function quiz(){
+ const i=st.qi,qs=Q[i],a=st.q[i],done=Q.every((_,j)=>st.q[j]!==undefined),right=Q.filter((q,j)=>st.q[j]===q.a).length;
+ let h=`<div class="qh"><h2>Check your thinking</h2><div class="dots">${Q.map((q,j)=>`<button class="dot${j===i?' cur':st.q[j]===undefined?'':st.q[j]===q.a?' r':' w'}" data-qi="${j}" aria-label="Question ${j+1}">${j+1}</button>`).join('')}</div></div>`;
+ h+=`<p class="qq">${qs.q}</p><div class="qo">${qs.o.map((o,j)=>`<button data-qa="${j}" class="${a===undefined?'':j===qs.a?'r':j===a?'w':''}" ${a!==undefined?'disabled':''}>${o}</button>`).join('')}</div>`;
+ h+=`<p class="qf">${a===undefined?'':(a===qs.a?'Right. ':'Not quite. ')+qs.e}</p>`;
+ if(a!==undefined)h+=`<div class="qn">${done?`<span style="margin-right:auto;align-self:center;font-weight:700">${right} of ${Q.length} right</span><button id="qagain">Try again</button>`:'<button id="qnext">Next question</button>'}</div>`;
+ $('#qw').innerHTML=h;
+ const on=qOpen();$('#qw').classList.toggle('blur',!on);$('#qlock').hidden=on;
+ $('#qprog').textContent=`${dirs().filter(Boolean).length} of 3 directions done`;
+}
+
+function render(){
+ table();step1();clues();readout();
+ const dd=dirs(),cur=dd.findIndex(x=>!x);
+ [...$('#dl').children].forEach((li,i)=>{li.className=dd[i]?'ok':i===cur?'now':'';li.querySelector('.dn2').textContent=dd[i]?'✓':i+1});
+ quiz();
+}
+
+function unlockAll(){
+ st.unlocked=true;st.qopen=true;
+ say('Teacher mode: every step is open. Pick a clue, or tap any element to see its readout.');
+ try{$('#dlg').close()}catch(_){}
+ render();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.z)return tapEl(+b.dataset.z);
+ if(b.dataset.p)return tapPart(b.dataset.p);
+ if(b.dataset.c!==undefined)return pickClue(+b.dataset.c);
+ if(b.dataset.v)return setView(b.dataset.v);
+ if(b.id==='chk')return check();
+ if(b.id==='unlock'||b.id==='unlock2')return unlockAll();
+ if(b.id==='qun'){st.qopen=true;quiz();return}
+ if(b.id==='about'){try{$('#dlg').showModal()}catch(_){$('#dlg').setAttribute('open','')}return}
+ if(b.id==='dlgx'){$('#dlg').close();return}
+ if(b.dataset.qi!==undefined){st.qi=+b.dataset.qi;quiz();return}
+ if(b.dataset.qa!==undefined){st.q[st.qi]=+b.dataset.qa;quiz();return}
+ if(b.id==='qnext'){let n=Q.findIndex((_,j)=>j>st.qi&&st.q[j]===undefined);if(n<0)n=Q.findIndex((_,j)=>st.q[j]===undefined);st.qi=n<0?0:n;quiz();return}
+ if(b.id==='qagain'){st.q={};st.qi=0;quiz();return}
+});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+
+function start(d){
+ d=d||{};for(const k in st)if(d[k]!==undefined)st[k]=d[k];
+ if(!Array.isArray(st.parts))st.parts=[];
+ say(st.say||intro);render();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
